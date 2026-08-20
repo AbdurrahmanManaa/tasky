@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/task_tone,@drawable/add_new_task_icon,@drawable/quick_add_task_icon" />

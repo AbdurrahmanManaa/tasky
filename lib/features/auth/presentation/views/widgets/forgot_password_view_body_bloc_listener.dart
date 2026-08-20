@@ -1,0 +1,56 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_easyloading/flutter_easyloading.dart';
+import 'package:tasky/core/helpers/build_snackbar.dart';
+import 'package:tasky/core/data/models/verify_otp_args.dart';
+import 'package:tasky/features/auth/presentation/view_model/auth_cubit/auth_cubit.dart';
+import 'package:tasky/features/auth/presentation/view_model/auth_cubit/auth_state.dart';
+import 'package:tasky/features/auth/presentation/views/verify_otp_view.dart';
+import 'package:tasky/features/auth/presentation/views/widgets/forgot_password_view_body.dart';
+
+class ForgotPasswordViewBodyBlocListener extends StatelessWidget {
+  const ForgotPasswordViewBodyBlocListener({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<AuthCubit, AuthFormState>(
+      listener: (context, state) {
+        if (state is AuthFormLoading) {
+          if (ModalRoute.of(context)?.isCurrent ?? false) {
+            EasyLoading.show();
+          }
+        } else {
+          EasyLoading.dismiss();
+
+          if (state is AuthNeedsVerification) {
+            bool isAlreadyOnOtpView = false;
+            Navigator.of(context).popUntil((route) {
+              if (route.settings.name == VerifyOtpView.routeName) {
+                isAlreadyOnOtpView = true;
+              }
+              return true;
+            });
+            if (!isAlreadyOnOtpView) {
+              Navigator.pushNamed(
+                context,
+                VerifyOtpView.routeName,
+                arguments: VerifyOtpArgs(email: state.email, type: state.type),
+              );
+              buildSnackbar(
+                context,
+                tr(
+                  'messages.reset_code_sent',
+                  namedArgs: {'email': state.email},
+                ),
+              );
+            }
+          } else if (state is AuthFormError) {
+            buildSnackbar(context, state.message, isError: true);
+          }
+        }
+      },
+      child: const ForgotPasswordViewBody(),
+    );
+  }
+}
